@@ -1,14 +1,15 @@
 import { connect } from 'mqtt'
-import type { GatewayMessage } from "@shared";
+import type { AtuadorPowerUpdateMessage, GatewayMessage, TopicNames } from "@shared";
 
 
-export type MqttListener = (message: GatewayMessage) => void;
+export type MqttListener = (message: AtuadorPowerUpdateMessage) => void;
 
 
 export interface MqttConfig {
     hostname: string;
 }
 
+const topicName: TopicNames = "AtuadorPowerUpdate"
 
 export const createMqttListener = (config: MqttConfig, listener: MqttListener): void => {
 
@@ -21,11 +22,11 @@ export const createMqttListener = (config: MqttConfig, listener: MqttListener): 
     client.on('connect', () => {
         console.log('✅ Conectado ao broker MQTT');
 
-        client.subscribe('leitura', { qos: 1 }, (err) => {
+        client.subscribe(topicName, { qos: 1 }, (err) => {
             if (err) {
                 console.error('❌ Erro ao subscrever:', err);
             } else {
-                console.log('📡 Subscrito no tópico: leitura');
+                console.log(`📡 Subscrito no tópico: ${topicName}`);
             }
         })
 

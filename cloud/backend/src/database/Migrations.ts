@@ -27,6 +27,13 @@ const migrations: Record<string, Migration> = {
                 .addColumn('password', 'text')
                 .execute();
 
+            await db.schema.createTable('atuadorPowerUpdate')
+                .addColumn('uuid', 'text', col => col.primaryKey())
+                .addColumn('atuadorName', 'text')
+                .addColumn('power', 'real')
+                .addColumn('timestampISO', 'text')
+                .execute();
+
             await db.insertInto('user').values([{
                 uuid: 'user-uuid',
                 username: 'admin',

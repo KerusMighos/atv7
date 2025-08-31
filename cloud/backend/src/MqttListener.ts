@@ -24,11 +24,11 @@ export const createMqttListener = (config: MqttConfig, listener: MqttListener): 
     client.on('connect', () => {
         console.log('✅ Conectado ao broker MQTT');
 
-        client.subscribe('leitura', { qos: 1 }, (err) => {
+        client.subscribe(topicName, { qos: 1 }, (err) => {
             if (err) {
                 console.error('❌ Erro ao subscrever:', err);
             } else {
-                console.log('📡 Subscrito no tópico: leitura');
+                console.log(`📡 Subscrito no tópico: ${topicName}`);
             }
         })
 

@@ -1,1 +1,1 @@
-export type TopicNames = "GatewayMessage"
+export type TopicNames = "GatewayMessage" | "AtuadorPowerUpdate"

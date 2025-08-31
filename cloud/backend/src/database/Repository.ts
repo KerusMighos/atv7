@@ -1,7 +1,7 @@
 import type { LogSegurancaGateway, LeituraSensorGateway } from '@shared';
 
 import { database } from "./Database";
-import type { LogSegurancaGatewayDB } from './Schema';
+import type { AtuadorPowerUpdate, LogSegurancaGatewayDB } from './Schema';
 
 export interface Repository {
 
@@ -9,6 +9,9 @@ export interface Repository {
     insertLogsSegurancaGateway(logs: LogSegurancaGateway[]): Promise<void>;
     listLeituras(): Promise<LeituraSensorGateway[]>;
     listLogsSeguranca(): Promise<LogSegurancaGateway[]>;
+
+    insertAtuadorPowerUpdate(log: AtuadorPowerUpdate): Promise<void>;
+    listAtuadorPowerUpdates(): Promise<AtuadorPowerUpdate[]>;
 
     userMatchs(username: string, password: string): Promise<boolean>;
 
@@ -50,6 +53,15 @@ export const repository: Repository = {
             .where('username', '=', username)
             .executeTakeFirst();
         return !!user && user.password === password;
+    }
+
+    ,
+    async insertAtuadorPowerUpdate(log: AtuadorPowerUpdate): Promise<void> {
+        await database.insertInto('atuadorPowerUpdate').values(log).execute();
+    },
+
+    async listAtuadorPowerUpdates(): Promise<AtuadorPowerUpdate[]> {
+        return await database.selectFrom('atuadorPowerUpdate').selectAll().execute();
     }
 
 };
