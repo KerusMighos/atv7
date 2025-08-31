@@ -1,0 +1,123 @@
+
+
+
+services:
+
+  cloud:
+    build:
+      context: ./cloud
+      dockerfile: Dockerfile
+    image: cloud
+    depends_on:
+      - mosquitto
+    ports:
+      - "3000:3000"
+
+  mosquitto:
+    build:
+      context: ./mosquitto
+      dockerfile: Dockerfile
+    image: mosquitto-config
+    restart: no
+    environment:
+      - TZ=America/Bahia
+
+  saj-gateway:
+    build:
+      context: ./loraWanGateway
+      dockerfile: Dockerfile
+    image: lora-gateway
+    environment:
+      GATEWAY_NAME: "saj-gateway"
+      GATEWAY_HMAC_SECRET: "saj-gateway-secret"
+    depends_on:
+      - mosquitto
+
+  saj-temperatura:
+    build:
+      context: ./sensorSimulado
+      dockerfile: Dockerfile
+    image: sensor-simulado
+    depends_on:
+      - saj-gateway
+    environment:
+      CONN_CONFIG: >
+        {
+          "hostname": "saj-gateway",
+          "hmacSecret": "saj-gateway-secret"
+        }
+      SENSOR_CONFIG: >
+        {
+          "nomeSensor": "saj-temperatura",
+          "tipoSensor": "temperatura",
+          "max": 40,
+          "min": -10,
+          "variacao": 5
+        }
+
+  saj-pressao:
+    build:
+      context: ./sensorSimulado
+      dockerfile: Dockerfile
+    image: sensor-simulado
+    depends_on:
+      - saj-gateway
+    environment:
+      CONN_CONFIG: >
+        {
+          "hostname": "saj-gateway",
+          "hmacSecret": "saj-gateway-secret"
+        }
+      SENSOR_CONFIG: >
+        {
+          "nomeSensor": "saj-pressao",
+          "tipoSensor": "pressao",
+          "max": 150,
+          "min": 0,
+          "variacao": 5
+        }
+
+  saj-humidade:
+    build:
+      context: ./sensorSimulado
+      dockerfile: Dockerfile
+    image: sensor-simulado
+    depends_on:
+      - saj-gateway
+    environment:
+      CONN_CONFIG: >
+        {
+          "hostname": "saj-gateway",
+          "hmacSecret": "saj-gateway-secret"
+        }
+      SENSOR_CONFIG: >
+        {
+          "nomeSensor": "saj-humidade",
+          "tipoSensor": "humidade",
+          "max": 100,
+          "min": 0,
+          "variacao": 5
+        }
+
+  saj-fake-temperatura:
+    build:
+      context: ./sensorSimulado
+      dockerfile: Dockerfile
+    image: sensor-simulado
+    depends_on:
+      - saj-gateway
+    environment:
+      CONN_CONFIG: >
+        {
+          "hostname": "saj-gateway"
+        }
+      SENSOR_CONFIG: >
+        {
+          "nomeSensor": "saj-temperatura",
+          "tipoSensor": "temperatura",
+          "max": 40,
+          "min": -10,
+          "variacao": 5
+        }
+
+  

@@ -1,0 +1,36 @@
+import { connect } from 'mqtt'
+import type { GatewayMessage, TopicNames } from "@shared";
+
+
+export type MqttListener = (message: GatewayMessage) => void;
+
+
+export interface MqttConfig {
+
+    hostname: string;
+
+}
+
+const topicName: TopicNames = "GatewayMessage"
+
+export const createMqttListener = (config: MqttConfig, listener: MqttListener): void => {
+
+    const client = connect(`mqtt://${config.hostname}:1883`)
+
+    client.on('message', (topic, message) => {
+        listener(JSON.parse(message.toString()))
+    })
+
+    client.on('connect', () => {
+        console.log('✅ Conectado ao broker MQTT');
+
+        client.subscribe('leitura', { qos: 1 }, (err) => {
+            if (err) {
+                console.error('❌ Erro ao subscrever:', err);
+            } else {
+                console.log('📡 Subscrito no tópico: leitura');
+            }
+        })
+
+    })
+};

@@ -1,0 +1,18 @@
+{
+  "name": "lorawangateway",
+  "scripts": {
+    "start": "bun src/index.ts"
+  },
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "mqtt": "^5.14.0"
+  }
+}
